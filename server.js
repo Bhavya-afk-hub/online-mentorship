@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
+const cors = require('cors');
 const userRoutes = require('./routes/userRoutes');
 const authRoutes = require('./routes/authRoutes');
 const mentorRoutes = require('./routes/mentorRoutes');
@@ -9,6 +10,18 @@ const progressRoutes = require('./routes/progressRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// CORS configuration
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+}));
 
 // Middleware
 app.use(express.json());
@@ -21,7 +34,8 @@ app.use('/api/sessions', sessionRoutes);
 app.use('/api/progress', progressRoutes);
 
 // MongoDB connection
-mongoose.connect('mongodb://localhost:27017/mentorship', {
+const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/mentorship';
+mongoose.connect(mongoURI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 })
